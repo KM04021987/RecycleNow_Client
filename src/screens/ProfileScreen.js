@@ -8,7 +8,7 @@ import {
 } from 'react-native';
 import Spinner from 'react-native-loading-spinner-overlay';
 import { AuthContext } from '../navigation/AuthProvider';
-import Icon from 'react-native-vector-icons/FontAwesome';
+import { FontAwesome as Icon } from '@react-native-vector-icons/fontawesome/static';
 
 
 const ProfileScreen = ({ navigation }) => {

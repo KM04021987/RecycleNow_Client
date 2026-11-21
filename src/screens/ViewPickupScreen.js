@@ -6,7 +6,7 @@ import {
   TouchableOpacity,
   View
 } from 'react-native';
-import Icon from 'react-native-vector-icons/FontAwesome';
+import { FontAwesome as Icon } from '@react-native-vector-icons/fontawesome/static';
 import { AuthContext } from '../navigation/AuthProvider';
 
 

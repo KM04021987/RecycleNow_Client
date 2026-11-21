@@ -1,5 +1,11 @@
 This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
 
+## Prerequisites
+
+- Node.js `^22.13.0`, `^24.3.0`, or `>=26.0.0`
+- Android builds: JDK 17, Android SDK 37, Build Tools 37.0.0, and NDK 27.1.12297006
+- iOS builds: macOS with Xcode, Ruby, and CocoaPods; minimum deployment target iOS 15.1
+
 # Getting Started
 
 >**Note**: Make sure you have completed the [React Native - Environment Setup](https://reactnative.dev/docs/environment-setup) instructions till "Creating a new application" step, before proceeding.
