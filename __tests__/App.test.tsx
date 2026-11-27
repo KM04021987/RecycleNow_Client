@@ -9,6 +9,11 @@ import App from '../App';
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest'),
 );
+jest.mock('react-native-keychain', () => ({
+  getGenericPassword: jest.fn(async () => false),
+  resetGenericPassword: jest.fn(async () => true),
+  setGenericPassword: jest.fn(async () => true),
+}));
 
 // Note: import explicitly to use the types shipped with jest.
 import {it} from '@jest/globals';

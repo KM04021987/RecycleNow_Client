@@ -1,4 +1,4 @@
-import React, { useContext, useState } from 'react';
+import React, { useContext } from 'react';
 import {
   View,
   Text,
@@ -14,14 +14,10 @@ import FormButton from '../components/FormButton';
 
 import Spinner from 'react-native-loading-spinner-overlay';
 import { AuthContext } from '../navigation/AuthProvider';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { colors } from '../styles/theme';
 
 const LoginScreen = ({ navigation }) => {
-  //console.log('LoginScrren')
-  const [phone, setPhone] = useState();
-  const [password, setPassword] = useState();
   const { loading, login } = useContext(AuthContext);
-  const [registersuccess, setRegistersuccess] = useState();
 
   const loginSchema = Yup.object().shape({
     phone: Yup.string()
@@ -56,17 +52,18 @@ const LoginScreen = ({ navigation }) => {
       }) => (
         <ScrollView contentContainerStyle={styles.container}>
           <Spinner visible={loading} />
-          <Image
-            source={require('../assets/Logo.png')}
-            style={styles.logo}
-          />
-          <Text style={styles.text}>Recycle Now</Text>
-          <Text style={styles.text1}>A smart recycling system to resolve landfill problem</Text>
-
-          <Text style={styles.text2}>Login</Text>
+          <View style={styles.card}>
+            <Image
+              source={require('../assets/Logo.png')}
+              style={styles.logo}
+            />
+            <Text style={styles.eyebrow}>RECYCLE NOW</Text>
+            <Text style={styles.text}>Welcome back</Text>
+            <Text style={styles.text1}>
+              Sign in to manage pickups and connect with your community.
+            </Text>
 
           <FormInput
-            labelValue={phone}
             onChangeText={handleChange('phone')}
             placeholderText="Phone Number (10 digits only)"
             maxLength={10}
@@ -82,7 +79,6 @@ const LoginScreen = ({ navigation }) => {
           )}
 
           <FormInput
-            labelValue={password}
             onChangeText={handleChange('password')}
             placeholderText="Password"
             iconType="lock"
@@ -100,28 +96,12 @@ const LoginScreen = ({ navigation }) => {
             buttonTitle="Login"
           />
 
-          <TouchableOpacity style={styles.forgotButton} onPress={() => { }}>
-            <Text style={styles.navButtonText}>Forgot Password?</Text>
-          </TouchableOpacity>
-
-
-          <View
-            style={{
-              flexDirection: 'row',
-              justifyContent: 'center',
-              marginBottom: 30,
-            }}>
-            <Text style={{ fontSize: 17 }}>Don't have an acount?</Text>
-            <TouchableOpacity onPress={() => {
-              AsyncStorage.getItem('registersuccess').then((value) => {
-                if (value == 1) {
-                  AsyncStorage.setItem('registersuccess', JSON.stringify(0))
-                }
-              })
-              navigation.navigate('Register')
-            }}>
-              <Text style={{ color: 'blue', fontWeight: '500', fontSize: 17 }}> Register</Text>
+          <View style={styles.loginPrompt}>
+            <Text style={styles.promptText}>Don't have an account?</Text>
+            <TouchableOpacity onPress={() => navigation.navigate('Register')}>
+              <Text style={styles.linkText}> Register</Text>
             </TouchableOpacity>
+          </View>
           </View>
         </ScrollView>
       )}
@@ -133,44 +113,68 @@ export default LoginScreen;
 
 const styles = StyleSheet.create({
   container: {
+    flexGrow: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    padding: 20,
-    paddingTop: 50
+    padding: 22,
+    backgroundColor: colors.page,
+  },
+  card: {
+    width: '100%',
+    maxWidth: 460,
+    alignItems: 'center',
+    padding: 24,
+    borderRadius: 18,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
   },
   logo: {
-    height: 120,
-    width: 120,
-    resizeMode: 'cover',
+    height: 76,
+    width: 76,
+    resizeMode: 'contain',
+    marginBottom: 13,
+  },
+  eyebrow: {
+    fontFamily: 'Lato-Regular',
+    fontSize: 11,
+    fontWeight: '700',
+    letterSpacing: 1.5,
+    color: '#49876d',
   },
   text: {
-    fontFamily: 'Kufam-SemiBoldItalic',
-    fontSize: 28,
-    color: '#051d5f',
+    marginTop: 6,
+    fontFamily: 'Lato-Regular',
+    fontSize: 29,
+    fontWeight: '700',
+    color: colors.greenDark,
+    letterSpacing: -0.5,
   },
   text1: {
     fontFamily: 'Lato-Regular',
-    fontSize: 12,
-    marginBottom: 50,
-    color: '#051d5f',
+    fontSize: 14,
+    lineHeight: 20,
+    textAlign: 'center',
+    marginBottom: 17,
+    color: colors.muted,
   },
-  text2: {
-    fontFamily: 'Kufam-SemiBoldItalic',
-    fontSize: 24,
-    marginBottom: 10,
-    color: 'black',
-  },
-  forgotButton: {
-    marginVertical: 35,
-  },
-  navButtonText: {
-    fontSize: 17,
-    fontWeight: '600',
-    color: 'blue',
+  promptText: {
     fontFamily: 'Lato-Regular',
+    fontSize: 14,
+    color: colors.muted,
+  },
+  linkText: {
+    color: colors.green,
+    fontWeight: '700',
+    fontSize: 14,
+  },
+  loginPrompt: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    marginBottom: 30,
   },
   errorText: {
     fontSize: 12,
-    color: 'red',
+    color: '#b42318',
   },
 });

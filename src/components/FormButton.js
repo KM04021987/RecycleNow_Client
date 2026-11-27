@@ -1,10 +1,15 @@
 import React from 'react';
 import { Text, TouchableOpacity, StyleSheet } from 'react-native';
-import { windowHeight, windowWidth } from '../utils/Dimentions';
+import { windowHeight } from '../utils/dimensions';
+import { colors } from '../styles/theme';
 
-const FormButton = ({ buttonTitle, ...rest }) => {
+const FormButton = ({ buttonTitle, disabled, ...rest }) => {
   return (
-    <TouchableOpacity style={styles.buttonContainer} {...rest}>
+    <TouchableOpacity
+      style={[styles.buttonContainer, disabled && styles.buttonDisabled]}
+      activeOpacity={0.82}
+      disabled={disabled}
+      {...rest}>
       <Text style={styles.buttonText}>{buttonTitle}</Text>
     </TouchableOpacity>
   );
@@ -14,18 +19,22 @@ export default FormButton;
 
 const styles = StyleSheet.create({
   buttonContainer: {
-    marginTop: 10,
+    marginTop: 12,
     width: '100%',
-    height: windowHeight / 15,
-    backgroundColor: '#2e64e5',
-    padding: 10,
+    minHeight: Math.max(48, windowHeight / 15),
+    backgroundColor: colors.green,
+    paddingHorizontal: 18,
+    paddingVertical: 11,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: 3,
+    borderRadius: 9,
+  },
+  buttonDisabled: {
+    opacity: 0.55,
   },
   buttonText: {
-    fontSize: 18,
-    fontWeight: 'bold',
+    fontSize: 15,
+    fontWeight: '700',
     color: '#ffffff',
     fontFamily: 'Lato-Regular',
   },

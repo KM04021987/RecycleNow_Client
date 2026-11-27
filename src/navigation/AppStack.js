@@ -10,13 +10,37 @@ import NewPickupScreen from '../screens/NewPickupScreen';
 import ViewPickupScreen from '../screens/ViewPickupScreen';
 import PickupDetailsScreen from '../screens/PickupDetailsScreen';
 import EditPickupDetailsScreen from '../screens/EditPickupDetailsScreen';
-import EditProfileScreen from '../screens/EditProfileScreen';
+import ReceiverPickupRequestsScreen from '../screens/ReceiverPickupRequestsScreen';
+import { colors } from '../styles/theme';
 
 const Stack = createStackNavigator();
 const Tab = createBottomTabNavigator();
 
-const HomeStack = ({ navigation }) => (
-  <Stack.Navigator>
+const HomeTabIcon = ({ color, size }) => (
+  <MaterialDesignIcons name="home" color={color} size={size} />
+);
+
+const ProfileTabIcon = ({ color, size }) => (
+  <Ionicons name="person-sharp" color={color} size={size} />
+);
+
+const HomeStack = () => (
+  <Stack.Navigator
+    screenOptions={{
+      headerStyle: {
+        backgroundColor: colors.surface,
+        elevation: 0,
+        shadowOpacity: 0,
+      },
+      headerTintColor: colors.green,
+      headerTitleStyle: {
+        color: colors.greenDark,
+        fontFamily: 'Lato-Regular',
+        fontWeight: '700',
+      },
+      headerTitleAlign: 'center',
+      contentStyle: { backgroundColor: colors.page },
+    }}>
     <Stack.Screen
       name="Dashboard"
       component={HomeScreen}
@@ -29,13 +53,6 @@ const HomeStack = ({ navigation }) => (
         headerTitle: 'New Pickup',
         headerBackTitleVisible: false,
         headerTitleAlign: 'center',
-        headerStyle: {
-          backgroundColor: '#fff',
-          shadowColor: '#fff',
-          elevation: 0,
-        },
-        headerTitleStyle: { color: '#051d5f' },
-        headerTintColor: 'blue'
       }}
     />
     <Stack.Screen
@@ -45,13 +62,6 @@ const HomeStack = ({ navigation }) => (
         headerTitle: 'Pickup History',
         headerBackTitleVisible: false,
         headerTitleAlign: 'center',
-        headerStyle: {
-          backgroundColor: '#fff',
-          shadowColor: '#fff',
-          elevation: 0,
-        },
-        headerTitleStyle: { color: '#051d5f' },
-        headerTintColor: 'blue'
       }}
     />
     <Stack.Screen
@@ -61,13 +71,6 @@ const HomeStack = ({ navigation }) => (
         headerTitle: 'Pickup Details',
         headerBackTitleVisible: false,
         headerTitleAlign: 'center',
-        headerStyle: {
-          backgroundColor: '#fff',
-          shadowColor: '#fff',
-          elevation: 0,
-        },
-        headerTitleStyle: { color: '#051d5f' },
-        headerTintColor: 'blue'
       }}
     />
     <Stack.Screen
@@ -75,35 +78,18 @@ const HomeStack = ({ navigation }) => (
       component={EditPickupDetailsScreen}
       options={{ headerShown: false }}
     />
-  </Stack.Navigator>
-);
-
-
-const SearchStack = ({ navigation }) => (
-  <Stack.Navigator>
     <Stack.Screen
-      name="search"
-      component={SearchScreen}
+      name="ReceiverPickups"
+      component={ReceiverPickupRequestsScreen}
       options={{
-        headerShown: false,
+        headerTitle: 'Pickup Requests by Location',
+        headerTitleAlign: 'center',
       }}
     />
   </Stack.Navigator>
 );
 
-const ChatStack = ({ navigation }) => (
-  <Stack.Navigator>
-    <Stack.Screen
-      name="chat"
-      component={ChatScreen}
-      options={{
-        headerShown: false,
-      }}
-    />
-  </Stack.Navigator>
-);
-
-const ProfileStack = ({ navigation }) => (
+const ProfileStack = () => (
   <Stack.Navigator>
     <Stack.Screen
       name="userProfile"
@@ -112,61 +98,34 @@ const ProfileStack = ({ navigation }) => (
         headerShown: false,
       }}
     />
-    <Stack.Screen
-      name="EditProfile"
-      component={EditProfileScreen}
-      options={{
-        headerTitle: 'Edit Profile',
-        headerBackTitleVisible: false,
-        headerTitleAlign: 'center',
-        headerStyle: {
-          backgroundColor: '#fff',
-          shadowColor: '#fff',
-          elevation: 0,
-        },
-        headerTitleStyle: { color: '#051d5f' },
-        headerTintColor: 'blue'
-      }}
-    />
   </Stack.Navigator>
 );
 
 const AppStack = () => {
-  //console.log('AppStack')
   return (
-    <Tab.Navigator>
+    <Tab.Navigator
+      screenOptions={{
+        tabBarActiveTintColor: colors.green,
+        tabBarInactiveTintColor: '#87938a',
+        tabBarStyle: {
+          height: 62,
+          paddingTop: 6,
+          paddingBottom: 7,
+          borderTopColor: colors.border,
+          backgroundColor: colors.surface,
+        },
+        tabBarLabelStyle: {
+          fontFamily: 'Lato-Regular',
+          fontSize: 11,
+          fontWeight: '600',
+        },
+      }}>
       <Tab.Screen
         name="Home"
         component={HomeStack}
-        options={({ route }) => ({
-          headerShown: false,
-          tabBarIcon: ({ color, size }) => (
-            <MaterialDesignIcons
-              name="home"
-              color={color}
-              size={size}
-            />
-          ),
-        })}
-      />
-      <Tab.Screen
-        name="Search"
-        component={SearchStack}
         options={{
           headerShown: false,
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="search-sharp" color={color} size={size} />
-          ),
-        }}
-      />
-      <Tab.Screen
-        name="Chat"
-        component={ChatStack}
-        options={{
-          headerShown: false,
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="chatbubble-sharp" color={color} size={size} />
-          ),
+          tabBarIcon: HomeTabIcon,
         }}
       />
       <Tab.Screen
@@ -174,9 +133,7 @@ const AppStack = () => {
         component={ProfileStack}
         options={{
           headerShown: false,
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="person-sharp" color={color} size={size} />
-          ),
+          tabBarIcon: ProfileTabIcon,
         }}
       />
     </Tab.Navigator>

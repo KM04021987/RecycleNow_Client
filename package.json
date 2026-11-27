@@ -6,6 +6,7 @@
     "android": "react-native run-android",
     "ios": "react-native run-ios",
     "lint": "eslint .",
+    "postinstall": "node scripts/patch-onboarding.js",
     "start": "react-native start",
     "test": "jest"
   },
@@ -24,6 +25,7 @@
     "react-native": "0.88.1",
     "react-native-element-dropdown": "2.12.4",
     "react-native-gesture-handler": "3.5.0",
+    "react-native-keychain": "^11.0.0",
     "react-native-loading-spinner-overlay": "3.0.1",
     "react-native-onboarding-swiper": "1.4.0",
     "react-native-safe-area-context": "5.11.1",

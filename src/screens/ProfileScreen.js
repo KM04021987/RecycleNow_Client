@@ -1,53 +1,44 @@
 import React, { useContext } from 'react';
 import {
+  ScrollView,
+  StyleSheet,
   Text,
   View,
-  TouchableOpacity,
-  StyleSheet,
-  ScrollView
 } from 'react-native';
 import Spinner from 'react-native-loading-spinner-overlay';
 import { AuthContext } from '../navigation/AuthProvider';
-import { FontAwesome as Icon } from '@react-native-vector-icons/fontawesome/static';
+import FormButton from '../components/FormButton';
+import { colors } from '../styles/theme';
 
-
-const ProfileScreen = ({ navigation }) => {
-  //console.log('ProfileScreen')
-  const { logout, loading } = useContext(AuthContext);
-  const { user } = useContext(AuthContext);
+const ProfileScreen = () => {
+  const { logout, loading, user } = useContext(AuthContext);
+  const name = user?.user?.FULLNAME || 'RecycleNow member';
+  const isDonor = user?.usertype === 'D';
 
   return (
-    <ScrollView>
+    <ScrollView contentContainerStyle={styles.container}>
       <Spinner visible={loading} />
-      <View style={{backgroundColor: '#ffffff', height: 55}}>
-        <Text style={styles.text}> Hello, {user.user.FULLNAME}</Text>
-        <Text style={styles.text}> {user.user.FULLNAME}</Text>
+      <View style={styles.heading}>
+        <Text style={styles.eyebrow}>YOUR ACCOUNT</Text>
+        <Text style={styles.title}>Profile</Text>
       </View>
-          
-      <View style={styles.container}>
-        <View style={styles.profile}>
-          <Text style={styles.profileName}>Account Number:{"\t"}{user.user.ACCOUNT}</Text>
-          <TouchableOpacity
-            onPress={() => {
-              navigation.navigate('EditProfile')
-            }}>
-            <View style={styles.profileAction}>
-              <Text style={styles.profileActionText}>Edit Profile</Text>
-              <Icon color="#fff" name="edit" size={16} />
-            </View>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            onPress={() => {
-              logout()
-            }}>
-            <View style={styles.profileAction}>
-              <Text style={styles.profileActionText}>Logout</Text>
-            </View>
-          </TouchableOpacity>
+      <View style={styles.card}>
+        <View style={styles.identity}>
+          <View style={styles.avatar}>
+            <Text style={styles.avatarText}>{name.charAt(0).toUpperCase()}</Text>
+          </View>
+          <View style={styles.identityText}>
+            <Text style={styles.name}>{name}</Text>
+            <Text style={styles.role}>{isDonor ? 'Donor account' : 'Receiver account'}</Text>
+          </View>
+        </View>
+        <View style={styles.divider} />
+        <View style={styles.accountRow}>
+          <Text style={styles.accountLabel}>Account number</Text>
+          <Text style={styles.accountValue}>{user?.user?.ACCOUNT}</Text>
         </View>
       </View>
-      
+      <FormButton buttonTitle="Sign out" onPress={logout} />
     </ScrollView>
   );
 };
@@ -55,60 +46,88 @@ const ProfileScreen = ({ navigation }) => {
 export default ProfileScreen;
 
 const styles = StyleSheet.create({
-  text: {
-    fontFamily: 'Kufam-SemiBoldItalic',
-    fontSize: 18,
-    color: '#051d5f',
-    marginTop: 20,
-    marginLeft: 10,
-  },
-
   container: {
-    paddingVertical: 10,
-    paddingHorizontal: 10,
     flexGrow: 1,
-    flexShrink: 1,
-    flexBasis: 0,
-    borderRadius: 18,
+    padding: 18,
+    backgroundColor: colors.page,
   },
-  /** Profile */
-  profile: {
-    padding: 16,
-    flexDirection: 'column',
-    alignItems: 'center',
-    backgroundColor: '#fff',
-    borderTopWidth: 2,
-    borderBottomWidth: 2,
-    borderLeftWidth: 2,
-    borderRightWidth: 2,
-    borderColor: '#e3e3e3',
-    borderRadius: 5,
-    borderTopWidth: 1,
-    borderBottomWidth: 1,
-    borderColor: '#e3e3e3',
+  heading: {
+    marginBottom: 18,
   },
-  profileName: {
-    marginTop: 2,
-    fontFamily: 'Kufam-SemiBoldItalic',
-    fontSize: 18,
-    color: '#051d5f',
+  eyebrow: {
+    color: '#49876d',
+    fontSize: 10,
+    fontWeight: '700',
+    letterSpacing: 1.4,
+    fontFamily: 'Lato-Regular',
   },
-  profileAction: {
-    marginTop: 12,
-    paddingVertical: 10,
-    paddingHorizontal: 16,
+  title: {
+    marginTop: 5,
+    color: colors.greenDark,
+    fontSize: 27,
+    fontWeight: '700',
+    fontFamily: 'Lato-Regular',
+  },
+  card: {
+    padding: 20,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+  },
+  identity: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#4d5ac7',
-    borderRadius: 8,
-    backgroundColor: '#007bff',
-    borderRadius: 12,
   },
-  profileActionText: {
-    marginRight: 8,
-    fontSize: 15,
-    fontWeight: '600',
-    color: '#fff',
+  avatar: {
+    width: 58,
+    height: 58,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 29,
+    backgroundColor: '#ddf1d8',
+  },
+  avatarText: {
+    color: '#205d3f',
+    fontSize: 22,
+    fontWeight: '700',
+    fontFamily: 'Lato-Regular',
+  },
+  identityText: {
+    flex: 1,
+    marginLeft: 15,
+  },
+  name: {
+    color: '#344f3d',
+    fontSize: 18,
+    fontWeight: '700',
+    fontFamily: 'Lato-Regular',
+  },
+  role: {
+    marginTop: 5,
+    color: colors.muted,
+    fontSize: 13,
+    fontFamily: 'Lato-Regular',
+  },
+  divider: {
+    height: 1,
+    marginVertical: 18,
+    backgroundColor: colors.border,
+  },
+  accountRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    gap: 12,
+  },
+  accountLabel: {
+    color: colors.muted,
+    fontSize: 13,
+    fontFamily: 'Lato-Regular',
+  },
+  accountValue: {
+    color: colors.greenDark,
+    fontSize: 13,
+    fontWeight: '700',
+    fontFamily: 'Lato-Regular',
   },
 });

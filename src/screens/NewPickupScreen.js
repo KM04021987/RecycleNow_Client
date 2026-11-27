@@ -1,5 +1,6 @@
 import React, { useContext, useState, useEffect } from 'react';
 import {
+  Alert,
   View,
   Text,
   TextInput,
@@ -11,8 +12,8 @@ import FormButton from '../components/FormButton';
 import Spinner from 'react-native-loading-spinner-overlay';
 import { AuthContext } from '../navigation/AuthProvider';
 import { Dropdown } from 'react-native-element-dropdown';
-import axios from 'axios';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { getCountries, getStates, getCities } from '../services/locationApi';
+import { colors } from '../styles/theme';
 
 const plastic_bottles_data = [
   { label: 'None', value: '0' },
@@ -65,20 +66,19 @@ const other_thermocol_plastic_waste_data = [
 
 
 const NewPickupScreen = ({ navigation }) => {
-  //console.log('NewPickupScrren')
-  const [pickupsuccess, setPickupsuccess] = useState(0);
-  const { newpickup, loading } = useContext(AuthContext);
+  const { user, newpickup, loading, handleRequestError } = useContext(AuthContext);
+  const [submitted, setSubmitted] = useState(false);
 
-  const [plasticbottles, setPlasticbottles] = useState();
-  const [plasticwrapper, setPlasticwrapper] = useState();
-  const [glassbottles, setGlassbottles] = useState();
-  const [metalcans, setMetalcans] = useState();
-  const [paperbox, setPaperbox] = useState();
-  const [otherthermocolplasticwaste, setOtherthermocolplasticwaste] = useState();
+  const [plasticbottles, setPlasticbottles] = useState('0');
+  const [plasticwrapper, setPlasticwrapper] = useState('0');
+  const [glassbottles, setGlassbottles] = useState('0');
+  const [metalcans, setMetalcans] = useState('0');
+  const [paperbox, setPaperbox] = useState('0');
+  const [otherthermocolplasticwaste, setOtherthermocolplasticwaste] = useState('0');
 
-  const [address, setAddress] = useState();
-  const [ziporpin, setZiporpin] = useState();
-  const [phone, setPhone] = useState();
+  const [address, setAddress] = useState('');
+  const [ziporpin, setZiporpin] = useState('');
+  const [phone, setPhone] = useState('');
 
   const [countryData, setCountryData] = useState([]);
   const [stateData, setStateData] = useState([]);
@@ -93,120 +93,110 @@ const NewPickupScreen = ({ navigation }) => {
   const [isFocus, setIsFocus] = useState(false);
 
   useEffect(() => {
-    var config = {
-      method: 'get',
-      url: `https://api.countrystatecity.in/v1/countries`,
-      headers: {
-        'X-CSCAPI-KEY': 'Vjh4dFlRR0I4d3lCMUxzZlcxWWUxM1A3aVBaMmp2UmFVREg4MGh3Wg==',
-      },
-    };
-
-    axios(config)
-      .then(response => {
-        var count = Object.keys(response.data).length;
-        let countryArray = [];
-        for (var i = 0; i < count; i++) {
-          countryArray.push({
-            value: response.data[i].iso2,
-            label: response.data[i].name,
-          });
+    let active = true;
+    getCountries(user.token)
+      .then(countries => {
+        if (active) {
+          setCountryData(countries.map(countryOption => ({
+            value: countryOption.iso2,
+            label: countryOption.name,
+          })));
         }
-        setCountryData(countryArray);
       })
       .catch(error => {
-        console.log(error);
-      });
-  }, []);
-
-  const handleState = countryCode => {
-    var config = {
-      method: 'get',
-      url: `https://api.countrystatecity.in/v1/countries/${countryCode}/states`,
-      headers: {
-        'X-CSCAPI-KEY': 'Vjh4dFlRR0I4d3lCMUxzZlcxWWUxM1A3aVBaMmp2UmFVREg4MGh3Wg==',
-      },
-    };
-
-    axios(config)
-      .then(function (response) {
-        var count = Object.keys(response.data).length;
-        let stateArray = [];
-        for (var i = 0; i < count; i++) {
-          stateArray.push({
-            value: response.data[i].iso2,
-            label: response.data[i].name,
-          });
+        if (active) {
+          handleRequestError(error, 'Location lookup failed', 'Please try again.');
         }
-        setStateData(stateArray);
-      })
-      .catch(function (error) {
-        console.log(error);
       });
-  };
 
-  const handleCity = (countryCode, stateCode) => {
-    var config = {
-      method: 'get',
-      url: `https://api.countrystatecity.in/v1/countries/${countryCode}/states/${stateCode}/cities`,
-      headers: {
-        'X-CSCAPI-KEY': 'Vjh4dFlRR0I4d3lCMUxzZlcxWWUxM1A3aVBaMmp2UmFVREg4MGh3Wg==',
-      },
+    return () => {
+      active = false;
     };
+  }, [user.token, handleRequestError]);
 
-    axios(config)
-      .then(function (response) {
-        var count = Object.keys(response.data).length;
-        let cityArray = [];
-        for (var i = 0; i < count; i++) {
-          cityArray.push({
-            value: response.data[i].id,
-            label: response.data[i].name,
-          });
-        }
-        setCityData(cityArray);
-      })
-      .catch(function (error) {
-        console.log(error);
-      });
-  };
-
-  AsyncStorage.getItem('pickupsuccess').then((value) => {
-    if (value == 0) {
-      setPickupsuccess(0)
-    } else {
-      setPickupsuccess(1)
+  const handleState = async countryCode => {
+    setStateData([]);
+    setCityData([]);
+    try {
+      const states = await getStates(countryCode, user.token);
+      setStateData(states.map(item => ({ value: item.iso2, label: item.name })));
+    } catch (error) {
+      await handleRequestError(error, 'Location lookup failed', 'Please try again.');
     }
-  });
+  };
 
-  if (pickupsuccess == 0) {
+  const handleCity = async (countryCode, stateCode) => {
+    setCityData([]);
+    try {
+      const cities = await getCities(countryCode, stateCode, user.token);
+      setCityData(cities.map(item => ({ value: item.id, label: item.name })));
+    } catch (error) {
+      await handleRequestError(error, 'Location lookup failed', 'Please try again.');
+    }
+  };
+
+  const submitPickup = async () => {
+    if (
+      !countryName ||
+      !stateName ||
+      !cityName ||
+      !address ||
+      !address.trim() ||
+      !ziporpin ||
+      !ziporpin.trim() ||
+      !/^\d{10}$/.test(phone || '')
+    ) {
+      Alert.alert(
+        'Pickup details required',
+        'Select a country, state, and city, then enter an address, postal code, and 10-digit phone number.',
+      );
+      return;
+    }
+
+    if (await newpickup(
+      plasticbottles,
+      plasticwrapper,
+      glassbottles,
+      metalcans,
+      paperbox,
+      otherthermocolplasticwaste,
+      countryName,
+      stateName,
+      cityName,
+      address.trim(),
+      ziporpin.trim(),
+      phone,
+    )) {
+      setSubmitted(true);
+    }
+  };
+
+  if (!submitted) {
     return (
       <ScrollView>
         <Spinner visible={loading} />
         <View style={styles.container}>
-          <StatusBar barStyle="light-content" />
-          <View style={{ backgroundColor: '#fff', padding: 20, borderRadius: 15 }}>
+          <StatusBar barStyle="dark-content" />
+          <View style={styles.formCard}>
 
-            <Text style={{ fontSize: 14, fontWeight: 400, marginVertical: 8, fontFamily: 'Kufam-SemiBoldItalic', fontWeight: 'bold', marginBottom: 12, marginTop: 12 }}>
-              Please select all types of dry waste to be picked up.
+            <Text style={styles.sectionTitle}>
+              Tell us what you have
             </Text>
 
-            <Text style={{ fontSize: 14, fontWeight: 400, marginVertical: 8 }}>
+            <Text style={styles.fieldLabel}>
               Plastic Bottles
             </Text>
 
             <Dropdown
-              style={[styles.dropdown, isFocus && { borderColor: 'blue' }]}
+              style={[styles.dropdown, isFocus && styles.focusedDropdown]}
               placeholderStyle={styles.placeholderStyle}
               selectedTextStyle={styles.selectedTextStyle}
-              //inputSearchStyle={styles.inputSearchStyle}
               iconStyle={styles.iconStyle}
               data={plastic_bottles_data}
-              //search
               maxHeight={300}
               labelField="label"
               valueField="value"
               placeholder={!isFocus ? 'None' : '...'}
-              //searchPlaceholder="Search..."
               value={plasticbottles}
               onFocus={() => setIsFocus(true)}
               onBlur={() => setIsFocus(false)}
@@ -218,23 +208,20 @@ const NewPickupScreen = ({ navigation }) => {
 
 
 
-            <Text style={{ fontSize: 14, fontWeight: 400, marginVertical: 8 }}>
+            <Text style={styles.fieldLabel}>
               Plastic Wrapper/Any Single-use Plastic Bag
             </Text>
 
             <Dropdown
-              style={[styles.dropdown, isFocus && { borderColor: 'blue' }]}
+              style={[styles.dropdown, isFocus && styles.focusedDropdown]}
               placeholderStyle={styles.placeholderStyle}
               selectedTextStyle={styles.selectedTextStyle}
-              //inputSearchStyle={styles.inputSearchStyle}
               iconStyle={styles.iconStyle}
               data={plastic_wrapper_data}
-              //search
               maxHeight={300}
               labelField="label"
               valueField="value"
               placeholder={!isFocus ? 'None' : '...'}
-              //searchPlaceholder="Search..."
               value={plasticwrapper}
               onFocus={() => setIsFocus(true)}
               onBlur={() => setIsFocus(false)}
@@ -245,23 +232,20 @@ const NewPickupScreen = ({ navigation }) => {
             />
 
 
-            <Text style={{ fontSize: 14, fontWeight: 400, marginVertical: 8 }}>
+            <Text style={styles.fieldLabel}>
               Glass Bottles/Any Glass waste
             </Text>
 
             <Dropdown
-              style={[styles.dropdown, isFocus && { borderColor: 'blue' }]}
+              style={[styles.dropdown, isFocus && styles.focusedDropdown]}
               placeholderStyle={styles.placeholderStyle}
               selectedTextStyle={styles.selectedTextStyle}
-              //inputSearchStyle={styles.inputSearchStyle}
               iconStyle={styles.iconStyle}
               data={glass_bottles_data}
-              //search
               maxHeight={300}
               labelField="label"
               valueField="value"
               placeholder={!isFocus ? 'None' : '...'}
-              //searchPlaceholder="Search..."
               value={glassbottles}
               onFocus={() => setIsFocus(true)}
               onBlur={() => setIsFocus(false)}
@@ -271,23 +255,20 @@ const NewPickupScreen = ({ navigation }) => {
               }}
             />
 
-            <Text style={{ fontSize: 14, fontWeight: 400, marginVertical: 8 }}>
+            <Text style={styles.fieldLabel}>
               Metal Cans/Any Other Metal Waste
             </Text>
 
             <Dropdown
-              style={[styles.dropdown, isFocus && { borderColor: 'blue' }]}
+              style={[styles.dropdown, isFocus && styles.focusedDropdown]}
               placeholderStyle={styles.placeholderStyle}
               selectedTextStyle={styles.selectedTextStyle}
-              //inputSearchStyle={styles.inputSearchStyle}
               iconStyle={styles.iconStyle}
               data={metal_cans_data}
-              //search
               maxHeight={300}
               labelField="label"
               valueField="value"
               placeholder={!isFocus ? 'None' : '...'}
-              //searchPlaceholder="Search..."
               value={metalcans}
               onFocus={() => setIsFocus(true)}
               onBlur={() => setIsFocus(false)}
@@ -297,23 +278,20 @@ const NewPickupScreen = ({ navigation }) => {
               }}
             />
 
-            <Text style={{ fontSize: 14, fontWeight: 400, marginVertical: 8 }}>
+            <Text style={styles.fieldLabel}>
               Paper Box/Any paper waste
             </Text>
 
             <Dropdown
-              style={[styles.dropdown, isFocus && { borderColor: 'blue' }]}
+              style={[styles.dropdown, isFocus && styles.focusedDropdown]}
               placeholderStyle={styles.placeholderStyle}
               selectedTextStyle={styles.selectedTextStyle}
-              //inputSearchStyle={styles.inputSearchStyle}
               iconStyle={styles.iconStyle}
               data={paper_box_data}
-              //search
               maxHeight={300}
               labelField="label"
               valueField="value"
               placeholder={!isFocus ? 'None' : '...'}
-              //searchPlaceholder="Search..."
               value={paperbox}
               onFocus={() => setIsFocus(true)}
               onBlur={() => setIsFocus(false)}
@@ -323,23 +301,20 @@ const NewPickupScreen = ({ navigation }) => {
               }}
             />
 
-            <Text style={{ fontSize: 14, fontWeight: 400, marginVertical: 8 }}>
+            <Text style={styles.fieldLabel}>
               Others - Any Dry Thermocol/Plastic Waste
             </Text>
 
             <Dropdown
-              style={[styles.dropdown, isFocus && { borderColor: 'blue' }]}
+              style={[styles.dropdown, isFocus && styles.focusedDropdown]}
               placeholderStyle={styles.placeholderStyle}
               selectedTextStyle={styles.selectedTextStyle}
-              //inputSearchStyle={styles.inputSearchStyle}
               iconStyle={styles.iconStyle}
               data={other_thermocol_plastic_waste_data}
-              //search
               maxHeight={300}
               labelField="label"
               valueField="value"
               placeholder={!isFocus ? 'None' : '...'}
-              //searchPlaceholder="Search..."
               value={otherthermocolplasticwaste}
               onFocus={() => setIsFocus(true)}
               onBlur={() => setIsFocus(false)}
@@ -349,12 +324,12 @@ const NewPickupScreen = ({ navigation }) => {
               }}
             />
 
-            <Text style={{ fontSize: 14, fontWeight: 400, marginVertical: 8, fontWeight: 'bold', marginBottom: 12, marginTop: 12 }}>
-              Please enter the pickup address correctly.
+            <Text style={styles.sectionTitle}>
+              Pickup location
             </Text>
 
             <Dropdown
-              style={[styles.dropdown, isFocus && { borderColor: 'blue' }]}
+              style={[styles.dropdown, isFocus && styles.focusedDropdown]}
               placeholderStyle={styles.placeholderStyle}
               selectedTextStyle={styles.selectedTextStyle}
               inputSearchStyle={styles.inputSearchStyle}
@@ -371,13 +346,18 @@ const NewPickupScreen = ({ navigation }) => {
               onBlur={() => setIsFocus(false)}
               onChange={item => {
                 setCountry(item.value);
-                handleState(item.value);
                 setCountryName(item.label);
+                setState(null);
+                setStateName(null);
+                setCity(null);
+                setCityName(null);
+                setCityData([]);
+                handleState(item.value);
                 setIsFocus(false);
               }}
             />
             <Dropdown
-              style={[styles.dropdown, isFocus && { borderColor: 'blue' }]}
+              style={[styles.dropdown, isFocus && styles.focusedDropdown]}
               placeholderStyle={styles.placeholderStyle}
               selectedTextStyle={styles.selectedTextStyle}
               inputSearchStyle={styles.inputSearchStyle}
@@ -394,13 +374,15 @@ const NewPickupScreen = ({ navigation }) => {
               onBlur={() => setIsFocus(false)}
               onChange={item => {
                 setState(item.value);
-                handleCity(country, item.value);
                 setStateName(item.label);
+                setCity(null);
+                setCityName(null);
+                handleCity(country, item.value);
                 setIsFocus(false);
               }}
             />
             <Dropdown
-              style={[styles.dropdown, isFocus && { borderColor: 'blue' }]}
+              style={[styles.dropdown, isFocus && styles.focusedDropdown]}
               placeholderStyle={styles.placeholderStyle}
               selectedTextStyle={styles.selectedTextStyle}
               inputSearchStyle={styles.inputSearchStyle}
@@ -425,7 +407,6 @@ const NewPickupScreen = ({ navigation }) => {
               style={styles.input}
               value={address}
               placeholder="Enter address"
-              //placeholderTextColor="black"
               maxLength={100}
               onChangeText={text => setAddress(text)}
             />
@@ -434,21 +415,19 @@ const NewPickupScreen = ({ navigation }) => {
               style={styles.input}
               value={ziporpin}
               placeholder="Enter zip/pin"
-              //placeholderTextColor="black"
-              keyboardType="number-pad"
+              keyboardType="default"
               maxLength={10}
               onChangeText={text => setZiporpin(text)}
             />
 
-            <Text style={{ fontSize: 14, fontWeight: 400, marginVertical: 8, fontWeight: 'bold', marginBottom: 12, marginTop: 12 }}>
-              Please enter the contact information correctly.
+            <Text style={styles.sectionTitle}>
+              Contact information
             </Text>
 
             <TextInput
               style={styles.input}
               value={phone}
               placeholder="Enter 10 digit phone number"
-              //placeholderTextColor="black"
               keyboardType="phone-pad"
               maxLength={10}
               onChangeText={text => setPhone(text)}
@@ -456,75 +435,99 @@ const NewPickupScreen = ({ navigation }) => {
 
             <FormButton
               buttonTitle="Submit"
-              onPress={() => newpickup(plasticbottles, plasticwrapper, glassbottles, metalcans, paperbox, otherthermocolplasticwaste, countryName, stateName, cityName, address, ziporpin, phone)}
+              onPress={submitPickup}
             />
 
           </View>
         </View>
       </ScrollView>
     );
-  }
-  else {
+  } else {
     return (
       <ScrollView>
         <Spinner visible={loading} />
         <Text style={styles.text}>To view the submitted pickup request, 'Go Back' to the Home screen and check 'Pickup History'.</Text>
+        <FormButton buttonTitle="Go Back" onPress={() => navigation.goBack()} />
       </ScrollView>
     );
-  };
+  }
 }
 
 export default NewPickupScreen;
 
 const styles = StyleSheet.create({
   text: {
-    fontFamily: 'Kufam-SemiBoldItalic',
-    fontSize: 18,
-    color: '#051d5f',
+    fontFamily: 'Lato-Regular',
+    fontSize: 17,
+    color: colors.greenDark,
     marginTop: 20,
-    marginLeft: 10,
+    marginHorizontal: 16,
+    textAlign: 'center',
   },
   input: {
     marginBottom: 12,
     borderWidth: 1,
-    borderColor: '#c2c0c0',
-    fontSize: 16,
-    borderRadius: 8,
+    borderColor: colors.greenBorder,
+    backgroundColor: colors.surface,
+    color: colors.text,
+    fontFamily: 'Lato-Regular',
+    fontSize: 15,
+    borderRadius: 9,
     paddingHorizontal: 14,
-    height: 45,
+    height: 48,
   },
   container: {
-    flex: 1,
-    backgroundColor: '#051d5f',
+    flexGrow: 1,
+    backgroundColor: colors.page,
     padding: 16,
-    justifyContent: 'center',
-    alignContent: 'center',
+  },
+  formCard: {
+    padding: 19,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 14,
+    backgroundColor: colors.surface,
+  },
+  sectionTitle: {
+    marginTop: 12,
+    marginBottom: 10,
+    color: colors.greenDark,
+    fontFamily: 'Lato-Regular',
+    fontSize: 16,
+    fontWeight: '700',
+  },
+  fieldLabel: {
+    marginVertical: 6,
+    color: '#3a4d42',
+    fontFamily: 'Lato-Regular',
+    fontSize: 13,
+    fontWeight: '600',
   },
   dropdown: {
-    height: 45,
-    borderColor: 'gray',
-    borderWidth: 0.5,
-    borderRadius: 8,
-    paddingHorizontal: 8,
-    marginBottom: 10,
+    height: 48,
+    borderColor: colors.greenBorder,
+    borderWidth: 1,
+    borderRadius: 9,
+    paddingHorizontal: 11,
+    marginBottom: 12,
+    backgroundColor: colors.surface,
   },
-  label: {
-    position: 'absolute',
-    backgroundColor: 'white',
-    left: 22,
-    top: 8,
-    zIndex: 999,
-    paddingHorizontal: 8,
-    fontSize: 14,
+  focusedDropdown: {
+    borderColor: colors.green,
   },
   placeholderStyle: {
-    fontSize: 16,
+    fontSize: 14,
+    color: colors.muted,
+    fontFamily: 'Lato-Regular',
   },
   selectedTextStyle: {
-    fontSize: 16,
+    fontSize: 14,
+    color: colors.text,
+    fontFamily: 'Lato-Regular',
   },
   inputSearchStyle: {
     height: 40,
-    fontSize: 16,
+    fontSize: 14,
+    fontFamily: 'Lato-Regular',
   },
 });

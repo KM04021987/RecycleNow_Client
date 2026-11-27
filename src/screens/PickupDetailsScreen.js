@@ -1,72 +1,206 @@
-import React from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import {
-  SafeAreaView,
+  Alert,
   ScrollView,
   StyleSheet,
   Text,
   TouchableOpacity,
   View
 } from 'react-native';
-import { FontAwesome as Icon } from '@react-native-vector-icons/fontawesome/static';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRoute } from '@react-navigation/native';
+import FormButton from '../components/FormButton';
+import { AuthContext } from '../navigation/AuthProvider';
+import { colors } from '../styles/theme';
 
 
 const PickupDetailsScreen = ({ navigation }) => {
-  //console.log('PickupDetailsScreen')
   const route = useRoute();
-  const pickuprecord = route.params.pickuparray
+  const [pickupRecord, setPickupRecord] = useState(route.params.pickuparray);
+  const [contactRequests, setContactRequests] = useState(null);
+  const [actionInProgress, setActionInProgress] = useState(false);
+  const {
+    user,
+    getPickupContactRequests,
+    decidePickupContactRequest,
+    cancelPickup,
+    refreshPickupRequests,
+  } = useContext(AuthContext);
+  const isDonor = user.usertype === 'D';
+  const requestNo = pickupRecord.PICKUP_REQUEST_NO;
+  const pickupStatus = pickupRecord.PICKUP_STATUS || 'OPEN';
+
+  useEffect(() => {
+    if (!isDonor || !['OPEN', 'CLAIMED', 'COMPLETED'].includes(pickupStatus)) {
+      setContactRequests([]);
+      return;
+    }
+
+    let active = true;
+    getPickupContactRequests(requestNo).then(requests => {
+      if (active && requests) {
+        setContactRequests(requests);
+      }
+    });
+
+    return () => {
+      active = false;
+    };
+  }, [getPickupContactRequests, isDonor, pickupStatus, requestNo]);
+
+  const refreshDetails = async () => {
+    const pickupdata = await refreshPickupRequests();
+    const currentRequest = pickupdata?.find(
+      item => item.PICKUP_REQUEST_NO === requestNo,
+    );
+    if (currentRequest) {
+      setPickupRecord(currentRequest);
+    }
+
+    const requests = await getPickupContactRequests(requestNo);
+    if (requests) {
+      setContactRequests(requests);
+    }
+  };
+
+  const handleContactDecision = async (receiverAccount, decision) => {
+    setActionInProgress(true);
+    try {
+      const result = await decidePickupContactRequest(
+        requestNo,
+        receiverAccount,
+        decision,
+      );
+      if (result) {
+        await refreshDetails();
+      }
+    } finally {
+      setActionInProgress(false);
+    }
+  };
+
+  const handleCancel = () => {
+    Alert.alert(
+      'Cancel pickup request?',
+      'This request will no longer be available to receivers.',
+      [
+        { text: 'Keep request', style: 'cancel' },
+        {
+          text: 'Cancel request',
+          style: 'destructive',
+          onPress: async () => {
+            setActionInProgress(true);
+            try {
+              if (await cancelPickup(requestNo)) {
+                await refreshDetails();
+              }
+            } finally {
+              setActionInProgress(false);
+            }
+          },
+        },
+      ],
+    );
+  };
+
+  const submittedAt = String(pickupRecord.ADD_TS || '');
 
   return (
     <SafeAreaView>
       <ScrollView>
         <View style={styles.container}>
-          <Text style={styles.line1}>
-            {
-              "Request No: " + route.params.pickuparray.PICKUP_REQUEST_NO + "\n"
-            }
-          </Text>
-          <Text style={styles.line2}>
-            {
-              "Submitted on: " + route.params.pickuparray.ADD_TS.substring(0, 10) + "\n" +
-              "Submitted at: " + route.params.pickuparray.ADD_TS.substring(11, 19) + "\n"
-            }
-          </Text>
-          <Text style={styles.line2}>
-            {
-              "Plastic bottles:  " + route.params.pickuparray.PLASTIC_BOTTLE + "\n" +
-              "Plastic wrapper:  " + route.params.pickuparray.PLASTIC_WRAPPER + "\n" +
-              "Glass bottle:  " + route.params.pickuparray.GLASS_BOTTLE + "\n" +
-              "Metal cans:  " + route.params.pickuparray.METAL_CANS + "\n" +
-              "Paper wastes:  " + route.params.pickuparray.PAPER_WASTE + "\n" +
-              "Other wastes:  " + route.params.pickuparray.OTHER_WASTE + "\n"
-            }
-          </Text>
-          <Text style={styles.line2}>
-            {
-              "Pickup location:  " + "\n" +
-              route.params.pickuparray.DONOR_ADDRESS + "\n" +
-              route.params.pickuparray.DONOR_CITY + ", " + route.params.pickuparray.DONOR_STATE + ", " + route.params.pickuparray.DONOR_COUNTRY + "\n" +
-              route.params.pickuparray.DONOR_PIN_OR_ZIP + "\n"
-            }
-          </Text>
-          <Text style={styles.line2}>
-            {
-              "Contact number:  " + route.params.pickuparray.DONOR_PHONE_NO + "\n"
-            }
-          </Text>
+          <View style={styles.heading}>
+            <Text style={styles.eyebrow}>PICKUP REQUEST</Text>
+            <View style={styles.headingRow}>
+              <Text style={styles.title}>Request #{requestNo}</Text>
+              <Text style={[styles.status, styles[`status${pickupStatus}`]]}>
+                {pickupStatus}
+              </Text>
+            </View>
+            <Text style={styles.submitted}>
+              Submitted {submittedAt.slice(0, 10)} {submittedAt.slice(11, 19)}
+            </Text>
+          </View>
 
-          <TouchableOpacity onPress={() => { navigation.navigate('EditPickupDetails', { pickuprecord }) }}>
-            <View style={styles.profileAction}>
-              <Text style={styles.profileActionText}>Edit Pickup Details</Text>
-              <Icon color="#fff" name="edit" size={16} />
-            </View>
-          </TouchableOpacity>
-          <TouchableOpacity onPress={() => { navigation.navigate('EditProfile') }}>
-            <View style={styles.profileAction}>
-              <Text style={styles.profileActionText}>Delete Pickup Details</Text>
-              <Icon color="#fff" name="trash" size={16} />
-            </View>
-          </TouchableOpacity>
+          <View style={styles.detailCard}>
+            <Text style={styles.cardTitle}>Dry waste</Text>
+            <Text style={styles.detailText}>Plastic bottles: {pickupRecord.PLASTIC_BOTTLE || '0'}</Text>
+            <Text style={styles.detailText}>Plastic wrappers: {pickupRecord.PLASTIC_WRAPPER || '0'}</Text>
+            <Text style={styles.detailText}>Glass: {pickupRecord.GLASS_BOTTLE || '0'}</Text>
+            <Text style={styles.detailText}>Metal: {pickupRecord.METAL_CANS || '0'}</Text>
+            <Text style={styles.detailText}>Paper: {pickupRecord.PAPER_WASTE || '0'}</Text>
+            <Text style={styles.detailText}>Other: {pickupRecord.OTHER_WASTE || '0'}</Text>
+          </View>
+
+          <View style={styles.detailCard}>
+            <Text style={styles.cardTitle}>Pickup location</Text>
+            <Text style={styles.detailText}>{pickupRecord.DONOR_ADDRESS}</Text>
+            <Text style={styles.detailText}>
+              {pickupRecord.DONOR_CITY}, {pickupRecord.DONOR_STATE},{' '}
+              {pickupRecord.DONOR_COUNTRY}
+            </Text>
+            <Text style={styles.detailText}>{pickupRecord.DONOR_PIN_OR_ZIP}</Text>
+            <Text style={styles.detailText}>Contact: {pickupRecord.DONOR_PHONE_NO}</Text>
+          </View>
+
+          {isDonor && pickupStatus === 'OPEN' && (
+            <>
+              {contactRequests?.map(request => (
+                <View
+                  key={request.RECEIVER_ACCOUNT}
+                  style={styles.contactRequest}>
+                  <Text style={styles.line2}>
+                    {request.REQUEST_STATUS === 'ACCEPTED'
+                      ? `${request.FULLNAME} is the assigned receiver`
+                      : `${request.FULLNAME} requested contact`}
+                  </Text>
+                  <Text style={styles.line2}>
+                    {`Receiver phone: ${request.PHONE_NO}`}
+                  </Text>
+                  {request.REQUEST_STATUS === 'PENDING' && (
+                    <View style={styles.decisionRow}>
+                      <TouchableOpacity
+                        disabled={actionInProgress}
+                        onPress={() =>
+                          handleContactDecision(request.RECEIVER_ACCOUNT, 'ACCEPT')
+                        }>
+                        <Text style={styles.acceptAction}>Accept</Text>
+                      </TouchableOpacity>
+                      <TouchableOpacity
+                        disabled={actionInProgress}
+                        onPress={() =>
+                          handleContactDecision(request.RECEIVER_ACCOUNT, 'DECLINE')
+                        }>
+                        <Text style={styles.declineAction}>Decline</Text>
+                      </TouchableOpacity>
+                    </View>
+                  )}
+                </View>
+              ))}
+              {pickupStatus === 'OPEN' && contactRequests?.length === 0 && (
+                <Text style={styles.line2}>No pending contact requests.</Text>
+              )}
+            </>
+          )}
+
+          {isDonor && pickupStatus === 'OPEN' && (
+            <FormButton
+              buttonTitle="Edit Pickup Details"
+              onPress={() =>
+                navigation.navigate('EditPickupDetails', {
+                  pickuprecord: pickupRecord,
+                })
+              }
+            />
+          )}
+
+          {isDonor && ['OPEN', 'CLAIMED'].includes(pickupStatus) && (
+            <FormButton
+              buttonTitle="Cancel Pickup Request"
+              disabled={actionInProgress}
+              onPress={handleCancel}
+            />
+          )}
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -77,46 +211,115 @@ export default PickupDetailsScreen;
 
 const styles = StyleSheet.create({
   container: {
-    paddingVertical: 10,
-    paddingHorizontal: 10,
     flexGrow: 1,
-    flexShrink: 1,
-    flexBasis: 0,
-    borderRadius: 18,
+    padding: 18,
+    backgroundColor: colors.page,
   },
-
-  line1: {
-    marginTop: 5,
-    marginLeft: 10,
-    fontWeight: '900',
-    fontFamily: 'Kufam-SemiBoldItalic',
-    fontSize: 16,
-    color: '#082880',
+  heading: {
+    marginBottom: 15,
+    padding: 19,
+    borderRadius: 14,
+    backgroundColor: '#1d6848',
   },
-
-  line2: {
-    marginTop: 2,
-    marginLeft: 10,
-    fontFamily: 'Kufam-SemiBoldItalic',
-    fontSize: 16,
-    color: '#082880',
+  eyebrow: {
+    color: '#c9edaa',
+    fontSize: 10,
+    fontWeight: '700',
+    letterSpacing: 1.3,
+    fontFamily: 'Lato-Regular',
   },
-  profileAction: {
-    marginTop: 12,
-    paddingVertical: 10,
-    paddingHorizontal: 16,
+  headingRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#4d5ac7',
-    borderRadius: 8,
-    backgroundColor: '#007bff',
-    borderRadius: 12,
+    justifyContent: 'space-between',
+    gap: 8,
+    marginTop: 7,
   },
-  profileActionText: {
-    marginRight: 8,
-    fontSize: 15,
-    fontWeight: '600',
-    color: '#fff',
+  title: {
+    flex: 1,
+    color: colors.surface,
+    fontSize: 22,
+    fontWeight: '700',
+    fontFamily: 'Lato-Regular',
+  },
+  status: {
+    overflow: 'hidden',
+    borderRadius: 13,
+    paddingHorizontal: 9,
+    paddingVertical: 5,
+    color: '#357044',
+    backgroundColor: '#edf8eb',
+    fontSize: 10,
+    fontWeight: '700',
+  },
+  statusCLAIMED: {
+    color: '#856321',
+    backgroundColor: '#fbf3dd',
+  },
+  statusCOMPLETED: {
+    color: colors.blue,
+    backgroundColor: colors.blueLight,
+  },
+  statusCANCELLED: {
+    color: '#6d7770',
+    backgroundColor: '#eff1ef',
+  },
+  submitted: {
+    marginTop: 6,
+    color: 'rgba(255,255,255,0.78)',
+    fontSize: 12,
+    fontFamily: 'Lato-Regular',
+  },
+  detailCard: {
+    marginBottom: 12,
+    padding: 16,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 11,
+    backgroundColor: colors.surface,
+  },
+  cardTitle: {
+    marginBottom: 9,
+    color: '#365644',
+    fontSize: 14,
+    fontWeight: '700',
+    fontFamily: 'Lato-Regular',
+  },
+  detailText: {
+    marginVertical: 3,
+    color: '#68776d',
+    fontSize: 13,
+    lineHeight: 19,
+    fontFamily: 'Lato-Regular',
+  },
+  line2: {
+    marginTop: 5,
+    color: colors.muted,
+    fontSize: 13,
+    fontFamily: 'Lato-Regular',
+  },
+  contactRequest: {
+    marginTop: 10,
+    padding: 14,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 10,
+    backgroundColor: colors.surface,
+  },
+  decisionRow: {
+    flexDirection: 'row',
+    justifyContent: 'flex-start',
+    gap: 24,
+    marginTop: 12,
+  },
+  acceptAction: {
+    color: colors.green,
+    fontSize: 14,
+    fontWeight: '700',
+  },
+  declineAction: {
+    color: colors.danger,
+    fontSize: 14,
+    fontWeight: '700',
   },
 });

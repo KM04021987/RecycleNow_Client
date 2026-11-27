@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, TextInput, StyleSheet } from 'react-native';
-import { windowHeight, windowWidth } from '../utils/Dimentions';
+import { windowHeight } from '../utils/dimensions';
+import { colors } from '../styles/theme';
 
 import { AntDesign } from '@react-native-vector-icons/ant-design/static';
 
@@ -26,43 +27,32 @@ export default FormInput;
 
 const styles = StyleSheet.create({
   inputContainer: {
-    marginTop: 7,
-    marginBottom: 7,
+    marginTop: 8,
+    marginBottom: 8,
     width: '100%',
-    height: windowHeight / 15,
-    borderColor: '#b3e6bb',
-    borderRadius: 3,
+    height: Math.max(48, windowHeight / 15),
+    borderColor: colors.greenBorder,
+    borderRadius: 9,
     borderWidth: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#fff',
+    backgroundColor: colors.surface,
   },
   iconStyle: {
     padding: 10,
     height: '100%',
     justifyContent: 'center',
     alignItems: 'center',
-    borderRightColor: '#b3e6bb',
+    borderRightColor: colors.greenBorder,
     borderRightWidth: 1,
-    width: 50,
+    width: 46,
   },
   input: {
-    padding: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
     flex: 1,
-    //fontSize: 16,
+    fontSize: 15,
     fontFamily: 'Lato-Regular',
-    color: '#333',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  inputField: {
-    padding: 10,
-    marginTop: 5,
-    marginBottom: 10,
-    width: windowWidth / 1.5,
-    height: windowHeight / 15,
-    fontSize: 16,
-    borderRadius: 8,
-    borderWidth: 1,
+    color: colors.text,
   },
 });

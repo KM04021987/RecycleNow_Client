@@ -1,60 +1,148 @@
-import React from 'react';
-import { View, Text, Image, Dimensions, TouchableOpacity, StyleSheet } from 'react-native';
+import React, { useMemo } from 'react';
+import { View, Text, Image, TouchableOpacity, StyleSheet } from 'react-native';
 
 import Onboarding from 'react-native-onboarding-swiper';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-
-const width = Dimensions.get("window").width;
 
 const Dots = ({ selected }) => {
-  let backgroundColor;
-
-  backgroundColor = selected ? 'rgba(0, 0, 0, 0.8)' : 'rgba(0, 0, 0, 0.3)';
-
   return (
-    <View
-      style={{
-        width: 3,
-        height: 3,
-        marginHorizontal: 3,
-        backgroundColor
-      }}
-    />
+    <View style={[styles.dot, selected && styles.selectedDot]} />
   );
 }
 
 const Skip = ({ ...props }) => (
-  <TouchableOpacity
-    style={{ marginHorizontal: 10 }}
-    {...props}
-  >
-    <Text style={{ fontSize: 16, color: 'blue' }}>Skip</Text>
+  <TouchableOpacity style={styles.button} {...props}>
+    <Text style={[styles.buttonText, styles.skipText]}>Skip</Text>
   </TouchableOpacity>
 );
 
 const Next = ({ ...props }) => (
-  <TouchableOpacity
-    style={{ marginHorizontal: 10 }}
-    {...props}
-  >
-    <Text style={{ fontSize: 16, color: 'blue' }}>Next</Text>
+  <TouchableOpacity style={styles.button} {...props}>
+    <Text style={[styles.buttonText, styles.nextText]}>Next</Text>
   </TouchableOpacity>
 );
 
 const Done = ({ ...props }) => (
-  <TouchableOpacity
-    style={{ marginHorizontal: 10 }}
-    {...props}
-  >
-    <Text style={{ fontSize: 16, color: 'green' }}>Done</Text>
+  <TouchableOpacity style={styles.button} {...props}>
+    <Text style={[styles.buttonText, styles.doneText]}>Done</Text>
   </TouchableOpacity>
 );
 
 const OnboardingScreen = ({ navigation }) => {
-  //console.log('OnboardingScreen')
-  AsyncStorage.setItem('registersuccess', JSON.stringify(0))
-  AsyncStorage.setItem('pickupsuccess', JSON.stringify(0))
-  AsyncStorage.setItem('pickupupdatesuccess', JSON.stringify(0))
+  const pages = useMemo(() => [
+    {
+      backgroundColor: '#a6e4d0',
+      image: <Image source={require('../assets/welcome.webp')} style={styles.image} />,
+      title: 'Welcome',
+      subtitle: "Let's make recycling smarter so dry waste can be recycled instead of sent to landfills. RecycleNow is free to use; no payments are made through the app.",
+    },
+    {
+      backgroundColor: '#fdeb93',
+      image: <Image source={require('../assets/landfill.jpg')} style={styles.image} />,
+      title: 'Landfill',
+      subtitle: 'Landfills grow when wet and dry waste are disposed of together. As a result, less dry waste can be recycled.',
+    },
+    {
+      backgroundColor: '#e9bcbe',
+      image: <Image source={require('../assets/segregate.webp')} style={styles.image} />,
+      title: 'Segregate',
+      subtitle: 'Separate wet and dry waste. Store dry waste at home or work, then take it to a recycling facility.',
+    },
+    {
+      backgroundColor: '#a6e4d0',
+      image: <Image source={require('../assets/donor.jpeg')} style={styles.image} />,
+      title: 'Donor',
+      subtitle: 'Store dry waste at home or work, then create a pickup request in the app.',
+    },
+    {
+      backgroundColor: '#fdeb93',
+      image: <Image source={require('../assets/receiver.jpg')} style={styles.image} />,
+      title: 'Receiver',
+      subtitle: 'Recyclers can use this app to view donor requests and collect dry waste from the listed address.',
+    },
+    {
+      backgroundColor: '#e9bcbe',
+      title: 'Things which can be recycled?',
+      subtitle: 'Please check the next few pages to learn more.',
+    },
+    {
+      backgroundColor: '#a6e4d0',
+      image: <Image source={require('../assets/PlasticBottles.webp')} style={styles.image} />,
+      title: 'Single-use plastic bottles',
+    },
+    {
+      backgroundColor: '#fdeb93',
+      image: <Image source={require('../assets/PlasticWrappers.jpg')} style={styles.image} />,
+      title: 'Plastic wrappers',
+    },
+    {
+      backgroundColor: '#e9bcbe',
+      image: <Image source={require('../assets/PlasticBags.jpg')} style={styles.image} />,
+      title: 'Single-use plastic bags',
+    },
+    {
+      backgroundColor: '#a6e4d0',
+      image: <Image source={require('../assets/GlassBottles.jpg')} style={styles.image} />,
+      title: 'Glass bottles',
+    },
+    {
+      backgroundColor: '#fdeb93',
+      image: <Image source={require('../assets/MetalCans.jpg')} style={styles.image} />,
+      title: 'Metal cans',
+    },
+    {
+      backgroundColor: '#e9bcbe',
+      image: <Image source={require('../assets/Paper.jpg')} style={styles.image} />,
+      title: 'Paper',
+    },
+    {
+      backgroundColor: '#a6e4d0',
+      image: <Image source={require('../assets/PaperBox.jpg')} style={styles.image} />,
+      title: 'Paper boxes',
+    },
+    {
+      backgroundColor: '#fdeb93',
+      image: <Image source={require('../assets/Thermocol.png')} style={styles.image} />,
+      title: 'Clean, dry thermocol',
+    },
+    {
+      backgroundColor: '#e9bcbe',
+      image: <Image source={require('../assets/ElectronicWaste.jpg')} style={styles.image} />,
+      title: 'Electronic waste',
+    },
+    {
+      backgroundColor: '#fdeb93',
+      image: <Image source={require('../assets/Others.jpg')} style={styles.image} />,
+      title: 'Other dry waste',
+    },
+    {
+      backgroundColor: '#e9bcbe',
+      title: 'How to use this app?',
+      subtitle: "It's simple. The next three pages will explain the process.",
+    },
+    {
+      backgroundColor: '#a6e4d0',
+      image: <Image source={require('../assets/segregate.webp')} style={styles.image} />,
+      title: "1. Separate wet and dry waste (donor's responsibility)",
+      subtitle: 'Start by separating household waste. Collect dry items such as plastic, paper, thermocol, and metal for a few weeks. Keep wet waste, such as kitchen scraps and diapers, separate.',
+    },
+    {
+      backgroundColor: '#fdeb93',
+      image: <Image source={require('../assets/donor.jpeg')} style={styles.image} />,
+      title: '2. Request a pickup (donor responsibility)',
+      subtitle: 'When you have enough dry waste, submit a pickup request with the correct address and phone number.',
+    },
+    {
+      backgroundColor: '#e9bcbe',
+      image: <Image source={require('../assets/receiver.jpg')} style={styles.image} />,
+      title: '3. Collect dry waste from the donor (receiver responsibility)',
+      subtitle: 'Receivers can search pickup requests by location. If interested, they can contact the donor and arrange to collect the materials.',
+    },
+    {
+      backgroundColor: '#a6e4d0',
+      title: 'Get started!',
+    },
+  ], []);
+
   return (
     <Onboarding
       SkipButtonComponent={Skip}
@@ -63,118 +151,7 @@ const OnboardingScreen = ({ navigation }) => {
       DotComponent={Dots}
       onSkip={() => navigation.replace("Login")}
       onDone={() => navigation.navigate("Login")}
-      pages={[
-        {
-          backgroundColor: '#a6e4d0',
-          image: <Image source={require('../assets/welcome.webp')} style={{ width: width, height: 300 }} />,
-          title: 'Welcome',
-          subtitle: "Let's have a smart recycling process so that dry-wastes get recycled before going to landfill. It is a free service and our intention is not to make any kind of monetory transactions.",
-        },
-        {
-          backgroundColor: '#fdeb93',
-          image: <Image source={require('../assets/landfill.jpg')} style={{ width: width, height: 300 }} />,
-          title: 'Landfill',
-          subtitle: 'The size of landfill is getting increased day by day because wet-wastes and dry-wastes both are dumped together to the landfill. This is why very less amount of dry-wastes are recycled from here.',
-        },
-        {
-          backgroundColor: '#e9bcbe',
-          image: <Image source={require('../assets/segregate.webp')} style={{ width: width, height: 300 }} />,
-          title: 'Segregate',
-          subtitle: "We can segregate wet-wastes and dry-wastes. We can store the dry-waste for a month at our home/office and we can deliver it directly to the recycling industry.",
-        },
-        {
-          backgroundColor: '#a6e4d0',
-          image: <Image source={require('../assets/donor.jpeg')} style={{ width: width, height: 300 }} />,
-          title: 'Donor',
-          subtitle: "Any individual can store dry-wastes for a month at our home/office and can book a request using this app to be picked all the dry-wastes from our home/office.",
-        },
-        {
-          backgroundColor: '#fdeb93',
-          image: <Image source={require('../assets/receiver.jpg')} style={{ width: width, height: 300 }} />,
-          title: 'Receiver',
-          subtitle: "Person who are working with recycling industry can login in this app to view the requests by the Donors and can come to Donor's home/office to collect all the dry-wastes.",
-        },
-        {
-          backgroundColor: '#e9bcbe',
-          title: 'Things which can be recycled?',
-          subtitle: "Please check next few pages to have an idea...",
-        },
-        {
-          backgroundColor: '#a6e4d0',
-          image: <Image source={require('../assets/PlasticBottles.webp')} style={{ width: width, height: 300 }} />,
-          title: 'Single use Plastic Bottles',
-        },
-        {
-          backgroundColor: '#fdeb93',
-          image: <Image source={require('../assets/PlasticWrappers.jpg')} style={{ width: width, height: 300 }} />,
-          title: 'Plastic Wrappers',
-        },
-        {
-          backgroundColor: '#e9bcbe',
-          image: <Image source={require('../assets/PlasticBags.jpg')} style={{ width: width, height: 300 }} />,
-          title: 'Single use Plastic Bags',
-        },
-        {
-          backgroundColor: '#a6e4d0',
-          image: <Image source={require('../assets/GlassBottles.jpg')} style={{ width: width, height: 300 }} />,
-          title: 'Glass Bottles',
-        },
-        {
-          backgroundColor: '#fdeb93',
-          image: <Image source={require('../assets/MetalCans.jpg')} style={{ width: width, height: 300 }} />,
-          title: 'Metal Cans',
-        },
-        {
-          backgroundColor: '#e9bcbe',
-          image: <Image source={require('../assets/Paper.jpg')} style={{ width: width, height: 300 }} />,
-          title: 'Paper',
-        }, {
-          backgroundColor: '#a6e4d0',
-          image: <Image source={require('../assets/PaperBox.jpg')} style={{ width: width, height: 300 }} />,
-          title: 'Paper Box',
-        },
-        {
-          backgroundColor: '#fdeb93',
-          image: <Image source={require('../assets/Thermocol.png')} style={{ width: width, height: 300 }} />,
-          title: 'Dry Cleanned Thermocol',
-        },
-        {
-          backgroundColor: '#e9bcbe',
-          image: <Image source={require('../assets/ElectronicWaste.jpg')} style={{ width: width, height: 300 }} />,
-          title: 'Electronic Wastes',
-        },
-        {
-          backgroundColor: '#fdeb93',
-          image: <Image source={require('../assets/Others.jpg')} style={{ width: width, height: 300 }} />,
-          title: 'Other dry-wastes',
-        },
-        {
-          backgroundColor: '#e9bcbe',
-          title: 'How to use this App?',
-          subtitle: "It is simple. Please check the next 3 pages. You will have an idea...",
-        }, {
-          backgroundColor: '#a6e4d0',
-          image: <Image source={require('../assets/segregate.webp')} style={{ width: width, height: 300 }} />,
-          title: "1. Segregate dry-wastes and wet-wastes (Donor's Responsibility)",
-          subtitle: "The primary and most important part of this process is segregation of home wastes. Donors should collect all the dry-wastes(Plastic, Paper, Thermocol, Metal etc) for few weeks. Any kind of wet-wastes(Kitchen wastes, Diaper etc) shoud not be mixed with these dry wastes."
-        },
-        {
-          backgroundColor: '#fdeb93',
-          image: <Image source={require('../assets/donor.jpeg')} style={{ width: width, height: 300 }} />,
-          title: "2. Raise a pickup request(Donor's Responsibility):",
-          subtitle: "Once Donor stores a large amount of dry-wastes, donor should raise a pickup request with correct address and phone number. Donors can also search and contact nearest Receivers."
-        },
-        {
-          backgroundColor: '#e9bcbe',
-          image: <Image source={require('../assets/receiver.jpg')} style={{ width: width, height: 300 }} />,
-          title: "3. Collect dry-wastes from Donor's address(Receiver's Responsibility):",
-          subtitle: "Receiver need to search pickup requests in nearest location. If receivers are interested, they can contact to donors and collect the dry-wastes from donor's address."
-        },
-        {
-          backgroundColor: '#a6e4d0',
-          title: "Get started!",
-        },
-      ]}
+      pages={pages}
     />
   );
 };
@@ -182,9 +159,32 @@ const OnboardingScreen = ({ navigation }) => {
 export default OnboardingScreen;
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center'
+  image: {
+    width: '100%',
+    height: 300,
+  },
+  dot: {
+    width: 3,
+    height: 3,
+    marginHorizontal: 3,
+    backgroundColor: 'rgba(0, 0, 0, 0.3)',
+  },
+  selectedDot: {
+    backgroundColor: 'rgba(0, 0, 0, 0.8)',
+  },
+  button: {
+    marginHorizontal: 10,
+  },
+  buttonText: {
+    fontSize: 16,
+  },
+  skipText: {
+    color: 'blue',
+  },
+  nextText: {
+    color: 'blue',
+  },
+  doneText: {
+    color: 'green',
   },
 });
