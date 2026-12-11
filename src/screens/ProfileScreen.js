@@ -10,6 +10,9 @@ import { AuthContext } from '../navigation/AuthProvider';
 import FormButton from '../components/FormButton';
 import { colors } from '../styles/theme';
 
+const formatAccountNumber = account =>
+  account == null ? '' : String(account).padStart(6, '0');
+
 const ProfileScreen = () => {
   const { logout, loading, user } = useContext(AuthContext);
   const name = user?.user?.FULLNAME || 'RecycleNow member';
@@ -35,7 +38,9 @@ const ProfileScreen = () => {
         <View style={styles.divider} />
         <View style={styles.accountRow}>
           <Text style={styles.accountLabel}>Account number</Text>
-          <Text style={styles.accountValue}>{user?.user?.ACCOUNT}</Text>
+          <Text style={styles.accountValue}>
+            {formatAccountNumber(user?.user?.ACCOUNT)}
+          </Text>
         </View>
       </View>
       <FormButton buttonTitle="Sign out" onPress={logout} />

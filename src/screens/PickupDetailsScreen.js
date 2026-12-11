@@ -143,7 +143,7 @@ const PickupDetailsScreen = ({ navigation }) => {
             <Text style={styles.detailText}>Contact: {pickupRecord.DONOR_PHONE_NO}</Text>
           </View>
 
-          {isDonor && pickupStatus === 'OPEN' && (
+          {isDonor && ['OPEN', 'CLAIMED', 'COMPLETED'].includes(pickupStatus) && (
             <>
               {contactRequests?.map(request => (
                 <View

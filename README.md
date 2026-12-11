@@ -21,6 +21,5 @@ For iOS, use `npm run ios`.
 ## Checks
 
 ```bash
-npm test -- --runInBand
 npm run lint
 ```

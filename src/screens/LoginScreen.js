@@ -58,7 +58,7 @@ const LoginScreen = ({ navigation }) => {
               style={styles.logo}
             />
             <Text style={styles.eyebrow}>RECYCLE NOW</Text>
-            <Text style={styles.text}>Welcome back</Text>
+            <Text style={styles.text}>Sign in to RecycleNow</Text>
             <Text style={styles.text1}>
               Sign in to manage pickups and connect with your community.
             </Text>

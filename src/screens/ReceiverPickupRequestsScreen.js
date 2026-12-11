@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useEffect, useRef, useState } from 'react';
 import {
   Alert,
   ScrollView,
@@ -18,11 +18,18 @@ const ReceiverPickupRequestsScreen = () => {
     user,
     loading,
     searchReceiverPickups,
+    saveReceiverLocationPreference,
     requestPickupContact,
     completePickup,
     handleRequestError,
   } =
     useContext(AuthContext);
+  const preferredLocationRef = useRef({
+    country: user.user?.PREFERRED_COUNTRY?.trim(),
+    state: user.user?.PREFERRED_STATE?.trim(),
+    city: user.user?.PREFERRED_CITY?.trim(),
+  });
+  const userToken = user.token;
   const [countryData, setCountryData] = useState([]);
   const [stateData, setStateData] = useState([]);
   const [cityData, setCityData] = useState([]);
@@ -39,25 +46,72 @@ const ReceiverPickupRequestsScreen = () => {
 
   useEffect(() => {
     let active = true;
-    getCountries(user.token)
-      .then(countries => {
-        if (active) {
-          setCountryData(countries.map(item => ({
-            value: item.iso2,
-            label: item.name,
-          })));
+    const loadLocations = async () => {
+      try {
+        const countries = await getCountries(userToken);
+        if (!active) {
+          return;
         }
-      })
-      .catch(error => {
+        setCountryData(countries.map(item => ({
+          value: item.iso2,
+          label: item.name,
+        })));
+
+        const { country: preferredCountry, state: preferredState, city: preferredCity } =
+          preferredLocationRef.current;
+        if (!preferredCountry || !preferredState || !preferredCity) {
+          return;
+        }
+
+        const selectedCountry = countries.find(
+          item => item.name.toLowerCase() === preferredCountry.toLowerCase(),
+        );
+        if (!selectedCountry) {
+          return;
+        }
+        setCountry(selectedCountry.iso2);
+        setCountryName(selectedCountry.name);
+
+        const states = await getStates(selectedCountry.iso2, userToken);
+        if (!active) {
+          return;
+        }
+        const mappedStates = states.map(item => ({ value: item.iso2, label: item.name }));
+        setStateData(mappedStates);
+        const selectedState = mappedStates.find(
+          item => item.label.toLowerCase() === preferredState.toLowerCase(),
+        );
+        if (!selectedState) {
+          return;
+        }
+        setState(selectedState.value);
+        setStateName(selectedState.label);
+
+        const cities = await getCities(selectedCountry.iso2, selectedState.value, userToken);
+        if (!active) {
+          return;
+        }
+        const mappedCities = cities.map(item => ({ value: item.id, label: item.name }));
+        setCityData(mappedCities);
+        const selectedCity = mappedCities.find(
+          item => item.label.toLowerCase() === preferredCity.toLowerCase(),
+        );
+        if (selectedCity) {
+          setCity(selectedCity.value);
+          setCityName(selectedCity.label);
+        }
+      } catch (error) {
         if (active) {
           handleRequestError(error, 'Location lookup failed', 'Please try again.');
         }
-      });
+      }
+    };
+    loadLocations();
 
     return () => {
       active = false;
     };
-  }, [user.token, handleRequestError]);
+  }, [userToken, handleRequestError]);
 
   const loadStates = async countryCode => {
     setStateData([]);
@@ -94,6 +148,11 @@ const ReceiverPickupRequestsScreen = () => {
         city: cityName,
       });
       setPickupRequests(results);
+      await saveReceiverLocationPreference({
+        country: countryName,
+        state: stateName,
+        city: cityName,
+      });
     } catch (error) {
       await handleRequestError(
         error,
@@ -145,7 +204,7 @@ const ReceiverPickupRequestsScreen = () => {
       <Spinner visible={loading || searching || actionRequestNo !== null} />
       <Text style={styles.title}>Find pickup requests near you</Text>
       <Text style={styles.description}>
-        Choose a country, state, and city to see matching donor requests.
+        Your last successful search is preselected. Change the location anytime; each successful search updates your default.
       </Text>
 
       <Dropdown

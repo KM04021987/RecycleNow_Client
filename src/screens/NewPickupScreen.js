@@ -1,4 +1,4 @@
-import React, { useContext, useState, useEffect } from 'react';
+import React, { useContext, useState, useEffect, useRef } from 'react';
 import {
   Alert,
   View,
@@ -68,6 +68,7 @@ const other_thermocol_plastic_waste_data = [
 const NewPickupScreen = ({ navigation }) => {
   const { user, newpickup, loading, handleRequestError } = useContext(AuthContext);
   const [submitted, setSubmitted] = useState(false);
+  const latestPickupRef = useRef(user.pickupdata && user.pickupdata[0]);
 
   const [plasticbottles, setPlasticbottles] = useState('0');
   const [plasticwrapper, setPlasticwrapper] = useState('0');
@@ -76,9 +77,11 @@ const NewPickupScreen = ({ navigation }) => {
   const [paperbox, setPaperbox] = useState('0');
   const [otherthermocolplasticwaste, setOtherthermocolplasticwaste] = useState('0');
 
-  const [address, setAddress] = useState('');
-  const [ziporpin, setZiporpin] = useState('');
-  const [phone, setPhone] = useState('');
+  const [address, setAddress] = useState(latestPickupRef.current?.DONOR_ADDRESS || '');
+  const [ziporpin, setZiporpin] = useState(latestPickupRef.current?.DONOR_PIN_OR_ZIP || '');
+  const [phone, setPhone] = useState(
+    latestPickupRef.current?.DONOR_PHONE_NO || user.user?.PHONE_NO || '',
+  );
 
   const [countryData, setCountryData] = useState([]);
   const [stateData, setStateData] = useState([]);
@@ -94,20 +97,65 @@ const NewPickupScreen = ({ navigation }) => {
 
   useEffect(() => {
     let active = true;
-    getCountries(user.token)
-      .then(countries => {
-        if (active) {
-          setCountryData(countries.map(countryOption => ({
-            value: countryOption.iso2,
-            label: countryOption.name,
-          })));
+    const loadLocations = async () => {
+      try {
+        const countries = await getCountries(user.token);
+        if (!active) {
+          return;
         }
-      })
-      .catch(error => {
+        setCountryData(countries.map(countryOption => ({
+          value: countryOption.iso2,
+          label: countryOption.name,
+        })));
+
+        const latestPickup = latestPickupRef.current;
+        if (!latestPickup?.DONOR_COUNTRY) {
+          return;
+        }
+        const savedCountry = countries.find(
+          item => item.name.toLowerCase() === latestPickup.DONOR_COUNTRY.trim().toLowerCase(),
+        );
+        if (!savedCountry) {
+          return;
+        }
+        setCountry(savedCountry.iso2);
+        setCountryName(savedCountry.name);
+
+        const states = await getStates(savedCountry.iso2, user.token);
+        if (!active) {
+          return;
+        }
+        const mappedStates = states.map(item => ({ value: item.iso2, label: item.name }));
+        setStateData(mappedStates);
+        const savedState = mappedStates.find(
+          item => item.label.toLowerCase() === latestPickup.DONOR_STATE?.trim().toLowerCase(),
+        );
+        if (!savedState) {
+          return;
+        }
+        setState(savedState.value);
+        setStateName(savedState.label);
+
+        const cities = await getCities(savedCountry.iso2, savedState.value, user.token);
+        if (!active) {
+          return;
+        }
+        const mappedCities = cities.map(item => ({ value: item.id, label: item.name }));
+        setCityData(mappedCities);
+        const savedCity = mappedCities.find(
+          item => item.label.toLowerCase() === latestPickup.DONOR_CITY?.trim().toLowerCase(),
+        );
+        if (savedCity) {
+          setCity(savedCity.value);
+          setCityName(savedCity.label);
+        }
+      } catch (error) {
         if (active) {
           handleRequestError(error, 'Location lookup failed', 'Please try again.');
         }
-      });
+      }
+    };
+    loadLocations();
 
     return () => {
       active = false;
@@ -327,6 +375,9 @@ const NewPickupScreen = ({ navigation }) => {
             <Text style={styles.sectionTitle}>
               Pickup location
             </Text>
+            <Text style={styles.helperText}>
+              Your most recent pickup details and account phone are prefilled when available. Edit them for this request if needed.
+            </Text>
 
             <Dropdown
               style={[styles.dropdown, isFocus && styles.focusedDropdown]}
@@ -495,6 +546,13 @@ const styles = StyleSheet.create({
     fontFamily: 'Lato-Regular',
     fontSize: 16,
     fontWeight: '700',
+  },
+  helperText: {
+    marginBottom: 8,
+    color: colors.muted,
+    fontFamily: 'Lato-Regular',
+    fontSize: 13,
+    lineHeight: 18,
   },
   fieldLabel: {
     marginVertical: 6,

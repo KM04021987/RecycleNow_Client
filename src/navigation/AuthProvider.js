@@ -296,6 +296,44 @@ export const AuthProvider = ({children}) => {
     [user, handleRequestError],
   );
 
+  const saveReceiverLocationPreference = useCallback(
+    async location => {
+      const response = await requestWithAuth(
+        'put',
+        '/receiver/location-preference',
+        location,
+        'Location preference update failed',
+        'Your search worked, but we could not save this location for next time.',
+      );
+      if (!response) {
+        return false;
+      }
+
+      const updatedUser = {
+        ...user,
+        user: {
+          ...user.user,
+          PREFERRED_COUNTRY: response.location.country,
+          PREFERRED_STATE: response.location.state,
+          PREFERRED_CITY: response.location.city,
+        },
+      };
+      try {
+        await saveSession(updatedUser);
+        setUser(updatedUser);
+        return true;
+      } catch (error) {
+        await handleRequestError(
+          error,
+          'Location preference update failed',
+          'Your search worked, but we could not save this location for next time.',
+        );
+        return false;
+      }
+    },
+    [handleRequestError, requestWithAuth, user],
+  );
+
   const refreshPickupRequests = useCallback(async () => {
     const response = await requestWithAuth(
       'get',
@@ -399,6 +437,7 @@ export const AuthProvider = ({children}) => {
         newpickup,
         updatepickup,
         searchReceiverPickups,
+        saveReceiverLocationPreference,
         refreshPickupRequests,
         requestPickupContact,
         getPickupContactRequests,

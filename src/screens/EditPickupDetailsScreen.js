@@ -100,25 +100,63 @@ const EditPickupDetailsScreen = ({ navigation }) => {
 
   useEffect(() => {
     let active = true;
-    getCountries(user.token)
-      .then(countries => {
-        if (active) {
-          setCountryData(countries.map(countryOption => ({
-            value: countryOption.iso2,
-            label: countryOption.name,
-          })));
+    const loadLocations = async () => {
+      try {
+        const countries = await getCountries(user.token);
+        if (!active) {
+          return;
         }
-      })
-      .catch(error => {
+        const mappedCountries = countries.map(countryOption => ({
+          value: countryOption.iso2,
+          label: countryOption.name,
+        }));
+        setCountryData(mappedCountries);
+        const savedCountry = mappedCountries.find(
+          item => item.label.toLowerCase() === pickuparray.DONOR_COUNTRY.trim().toLowerCase(),
+        );
+        if (!savedCountry) {
+          return;
+        }
+        setCountry(savedCountry.value);
+
+        const states = await getStates(savedCountry.value, user.token);
+        if (!active) {
+          return;
+        }
+        const mappedStates = states.map(item => ({ value: item.iso2, label: item.name }));
+        setStateData(mappedStates);
+        const savedState = mappedStates.find(
+          item => item.label.toLowerCase() === pickuparray.DONOR_STATE.trim().toLowerCase(),
+        );
+        if (!savedState) {
+          return;
+        }
+        setState(savedState.value);
+
+        const cities = await getCities(savedCountry.value, savedState.value, user.token);
+        if (!active) {
+          return;
+        }
+        const mappedCities = cities.map(item => ({ value: item.id, label: item.name }));
+        setCityData(mappedCities);
+        const savedCity = mappedCities.find(
+          item => item.label.toLowerCase() === pickuparray.DONOR_CITY.trim().toLowerCase(),
+        );
+        if (savedCity) {
+          setCity(savedCity.value);
+        }
+      } catch (error) {
         if (active) {
           handleRequestError(error, 'Location lookup failed', 'Please try again.');
         }
-      });
+      }
+    };
+    loadLocations();
 
     return () => {
       active = false;
     };
-  }, [user.token, handleRequestError]);
+  }, [user.token, handleRequestError, pickuparray]);
 
   const handleState = async countryCode => {
     setStateData([]);
