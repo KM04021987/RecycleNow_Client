@@ -64,6 +64,20 @@ const other_thermocol_plastic_waste_data = [
   { label: 'More', value: 'More' },
 ];
 
+const electronic_waste_data = [
+  { label: 'None', value: '0' },
+  { label: '1-3 items', value: '1-3 items' },
+  { label: '4-10 items', value: '4-10 items' },
+  { label: 'Above 10 items', value: 'Above 10 items' },
+];
+
+const battery_waste_data = [
+  { label: 'None', value: '0' },
+  { label: '1-5 batteries', value: '1-5 batteries' },
+  { label: '6-20 batteries', value: '6-20 batteries' },
+  { label: 'Above 20 batteries', value: 'Above 20 batteries' },
+];
+
 
 const NewPickupScreen = ({ navigation }) => {
   const { user, newpickup, loading, handleRequestError } = useContext(AuthContext);
@@ -76,6 +90,8 @@ const NewPickupScreen = ({ navigation }) => {
   const [metalcans, setMetalcans] = useState('0');
   const [paperbox, setPaperbox] = useState('0');
   const [otherthermocolplasticwaste, setOtherthermocolplasticwaste] = useState('0');
+  const [electronicwaste, setElectronicwaste] = useState('0');
+  const [batterywaste, setBatterywaste] = useState('0');
 
   const [address, setAddress] = useState(latestPickupRef.current?.DONOR_ADDRESS || '');
   const [ziporpin, setZiporpin] = useState(latestPickupRef.current?.DONOR_PIN_OR_ZIP || '');
@@ -208,6 +224,8 @@ const NewPickupScreen = ({ navigation }) => {
       metalcans,
       paperbox,
       otherthermocolplasticwaste,
+      electronicwaste,
+      batterywaste,
       countryName,
       stateName,
       cityName,
@@ -232,7 +250,7 @@ const NewPickupScreen = ({ navigation }) => {
             </Text>
 
             <Text style={styles.fieldLabel}>
-              Plastic Bottles
+              Plastic bottles
             </Text>
 
             <Dropdown
@@ -257,7 +275,7 @@ const NewPickupScreen = ({ navigation }) => {
 
 
             <Text style={styles.fieldLabel}>
-              Plastic Wrapper/Any Single-use Plastic Bag
+              Plastic wrappers / single-use bags
             </Text>
 
             <Dropdown
@@ -281,7 +299,7 @@ const NewPickupScreen = ({ navigation }) => {
 
 
             <Text style={styles.fieldLabel}>
-              Glass Bottles/Any Glass waste
+              Glass bottles / glass waste
             </Text>
 
             <Dropdown
@@ -304,7 +322,7 @@ const NewPickupScreen = ({ navigation }) => {
             />
 
             <Text style={styles.fieldLabel}>
-              Metal Cans/Any Other Metal Waste
+              Metal cans / metal waste
             </Text>
 
             <Dropdown
@@ -327,7 +345,7 @@ const NewPickupScreen = ({ navigation }) => {
             />
 
             <Text style={styles.fieldLabel}>
-              Paper Box/Any paper waste
+              Paper / paper boxes
             </Text>
 
             <Dropdown
@@ -350,7 +368,53 @@ const NewPickupScreen = ({ navigation }) => {
             />
 
             <Text style={styles.fieldLabel}>
-              Others - Any Dry Thermocol/Plastic Waste
+              Electronics waste (Desktop, Laptop, Mobile phone, etc.)
+            </Text>
+
+            <Dropdown
+              style={[styles.dropdown, isFocus && styles.focusedDropdown]}
+              placeholderStyle={styles.placeholderStyle}
+              selectedTextStyle={styles.selectedTextStyle}
+              iconStyle={styles.iconStyle}
+              data={electronic_waste_data}
+              maxHeight={300}
+              labelField="label"
+              valueField="value"
+              placeholder={!isFocus ? 'None' : '...'}
+              value={electronicwaste}
+              onFocus={() => setIsFocus(true)}
+              onBlur={() => setIsFocus(false)}
+              onChange={item => {
+                setElectronicwaste(item.value);
+                setIsFocus(false);
+              }}
+            />
+
+            <Text style={styles.fieldLabel}>
+              Batteries
+            </Text>
+
+            <Dropdown
+              style={[styles.dropdown, isFocus && styles.focusedDropdown]}
+              placeholderStyle={styles.placeholderStyle}
+              selectedTextStyle={styles.selectedTextStyle}
+              iconStyle={styles.iconStyle}
+              data={battery_waste_data}
+              maxHeight={300}
+              labelField="label"
+              valueField="value"
+              placeholder={!isFocus ? 'None' : '...'}
+              value={batterywaste}
+              onFocus={() => setIsFocus(true)}
+              onBlur={() => setIsFocus(false)}
+              onChange={item => {
+                setBatterywaste(item.value);
+                setIsFocus(false);
+              }}
+            />
+
+            <Text style={styles.fieldLabel}>
+              Other dry waste (thermocol / plastic)
             </Text>
 
             <Dropdown

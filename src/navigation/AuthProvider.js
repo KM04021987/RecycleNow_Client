@@ -106,6 +106,7 @@ export const AuthProvider = ({children}) => {
       const response = await axios.post(`${API_BASE_URL}/login`, {
         phone: input.phone,
         password: input.password,
+        clientType: 'mobile',
       });
       const signedInUser = response.data;
       await saveSession(signedInUser);
@@ -207,6 +208,8 @@ export const AuthProvider = ({children}) => {
     metalcans,
     paperbox,
     otherthermocolplasticwaste,
+    electronicwaste,
+    batterywaste,
     country,
     state,
     city,
@@ -223,6 +226,8 @@ export const AuthProvider = ({children}) => {
         metalcans,
         paperbox,
         otherthermocolplasticwaste,
+        electronicwaste,
+        batterywaste,
         country,
         state,
         city,
@@ -241,6 +246,8 @@ export const AuthProvider = ({children}) => {
     metalcans,
     paperbox,
     otherthermocolplasticwaste,
+    electronicwaste,
+    batterywaste,
     country,
     state,
     city,
@@ -258,6 +265,8 @@ export const AuthProvider = ({children}) => {
         metalcans,
         paperbox,
         otherthermocolplasticwaste,
+        electronicwaste,
+        batterywaste,
         country,
         state,
         city,

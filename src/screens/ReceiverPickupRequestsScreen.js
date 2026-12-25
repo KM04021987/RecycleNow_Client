@@ -310,7 +310,9 @@ const ReceiverPickupRequestsScreen = () => {
                 Waste: bottles {request.PLASTIC_BOTTLE}, wrappers{' '}
                 {request.PLASTIC_WRAPPER}, glass {request.GLASS_BOTTLE}, metal{' '}
                 {request.METAL_CANS}, paper {request.PAPER_WASTE}, other{' '}
-                {request.OTHER_WASTE}
+                {request.OTHER_WASTE}, electronics{' '}
+                {request.ELECTRONIC_WASTE || '0'}, Batteries{' '}
+                {request.BATTERY_WASTE || '0'}
               </Text>
               {request.PICKUP_STATUS === 'OPEN' &&
                 !request.CONTACT_REQUEST_STATUS && (

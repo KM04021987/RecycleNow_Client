@@ -13,6 +13,10 @@ import FormButton from '../components/FormButton';
 import { AuthContext } from '../navigation/AuthProvider';
 import { colors } from '../styles/theme';
 
+const formatWasteValue = value => {
+  const normalized = String(value ?? '').trim();
+  return normalized === '' || normalized === '0' ? 'None' : value;
+};
 
 const PickupDetailsScreen = ({ navigation }) => {
   const route = useRoute();
@@ -124,12 +128,14 @@ const PickupDetailsScreen = ({ navigation }) => {
 
           <View style={styles.detailCard}>
             <Text style={styles.cardTitle}>Dry waste</Text>
-            <Text style={styles.detailText}>Plastic bottles: {pickupRecord.PLASTIC_BOTTLE || '0'}</Text>
-            <Text style={styles.detailText}>Plastic wrappers: {pickupRecord.PLASTIC_WRAPPER || '0'}</Text>
-            <Text style={styles.detailText}>Glass: {pickupRecord.GLASS_BOTTLE || '0'}</Text>
-            <Text style={styles.detailText}>Metal: {pickupRecord.METAL_CANS || '0'}</Text>
-            <Text style={styles.detailText}>Paper: {pickupRecord.PAPER_WASTE || '0'}</Text>
-            <Text style={styles.detailText}>Other: {pickupRecord.OTHER_WASTE || '0'}</Text>
+            <Text style={styles.detailText}>Plastic bottles: {formatWasteValue(pickupRecord.PLASTIC_BOTTLE)}</Text>
+            <Text style={styles.detailText}>Plastic wrappers: {formatWasteValue(pickupRecord.PLASTIC_WRAPPER)}</Text>
+            <Text style={styles.detailText}>Glass: {formatWasteValue(pickupRecord.GLASS_BOTTLE)}</Text>
+            <Text style={styles.detailText}>Metal: {formatWasteValue(pickupRecord.METAL_CANS)}</Text>
+            <Text style={styles.detailText}>Paper: {formatWasteValue(pickupRecord.PAPER_WASTE)}</Text>
+            <Text style={styles.detailText}>Other: {formatWasteValue(pickupRecord.OTHER_WASTE)}</Text>
+            <Text style={styles.detailText}>Electronics waste: {formatWasteValue(pickupRecord.ELECTRONIC_WASTE)}</Text>
+            <Text style={styles.detailText}>Batteries: {formatWasteValue(pickupRecord.BATTERY_WASTE)}</Text>
           </View>
 
           <View style={styles.detailCard}>
